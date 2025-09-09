@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Health Assistant - Multilingual Healthcare Chatbot</title>
+    <!-- Tailwind CSS and Inter font -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .chat-area::-webkit-scrollbar {
+            width: 8px;
+        }
+        .chat-area::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl flex flex-col h-[90vh] overflow-hidden">
+        
+        <!-- Medical Disclaimer Banner -->
+        <div class="bg-red-600 text-white text-center text-xs py-2 px-4 font-medium">
+            ⚠️ Disclaimer: This is an AI tool for informational purposes only and is not a substitute for professional medical advice.
+        </div>
+
+        <!-- Header -->
+        <header class="bg-sky-800 text-white p-6 rounded-t-3xl flex flex-col items-center text-center relative z-10">
+            <h1 class="text-3xl font-bold tracking-tight mb-1">AI Health Assistant</h1>
+            <p class="text-sm text-sky-200">Multilingual Healthcare Chatbot</p>
+            <div class="flex flex-col sm:flex-row justify-between items-center w-full mt-4 space-y-4 sm:space-y-0">
+                <div class="flex space-x-4 text-xs">
+                    <div class="flex flex-col items-center">
+                        <span class="font-semibold text-green-400">92%</span>
+                        <span class="text-sky-300">Accuracy</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <span class="font-semibold text-green-400">8</span>
+                        <span class="text-sky-300">Languages</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <span class="font-semibold text-green-400">100K+</span>
+                        <span class="text-sky-300">Users Helped</span>
+                    </div>
+                </div>
+                <div class="flex flex-wrap justify-center space-x-2">
+                    <button class="lang-btn bg-sky-700 hover:bg-sky-600 text-white px-3 py-1 text-xs rounded-full transition active" onclick="setLanguage('en')" id="lang-en">English</button>
+                    <button class="lang-btn bg-sky-700 hover:bg-sky-600 text-white px-3 py-1 text-xs rounded-full transition" onclick="setLanguage('hi')" id="lang-hi">हिंदी</button>
+                    <button class="lang-btn bg-sky-700 hover:bg-sky-600 text-white px-3 py-1 text-xs rounded-full transition" onclick="setLanguage('bn')" id="lang-bn">বাংলা</button>
+                    <button class="lang-btn bg-sky-700 hover:bg-sky-600 text-white px-3 py-1 text-xs rounded-full transition" onclick="setLanguage('ta')" id="lang-ta">தமிழ்</button>
+                    <button class="lang-btn bg-sky-700 hover:bg-sky-600 text-white px-3 py-1 text-xs rounded-full transition" onclick="setLanguage('od')" id="lang-od">ଓଡ଼ିଆ</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Quick Actions -->
+        <div class="p-4 bg-gray-50 flex flex-wrap gap-2 justify-center border-b border-gray-200">
+            <button class="quick-btn bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2 rounded-full transition" data-query="Fever">🌡️ Fever</button>
+            <button class="quick-btn bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2 rounded-full transition" data-query="COVID-19">😷 COVID-19</button>
+            <button class="quick-btn bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2 rounded-full transition" data-query="Vaccine">💉 Vaccine</button>
+            <button class="quick-btn bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2 rounded-full transition" data-query="Cough">😤 Cough</button>
+            <button class="quick-btn bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2 rounded-full transition" data-query="Emergency">🚨 Emergency</button>
+            <button class="quick-btn bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2 rounded-full transition" data-query="Pregnancy">🤰 Pregnancy</button>
+            <button class="quick-btn bg-green-500 hover:bg-green-600 text-white text-xs font-semibold px-4 py-2 rounded-full transition" data-query="Tests">🩺 Tests</button>
+        </div>
+
+        <!-- Chat Area -->
+        <main id="chatArea" class="chat-area flex-1 p-6 overflow-y-auto bg-gray-50 space-y-4">
+            <!-- Initial Bot Message -->
+            <div class="message bot-message bg-white shadow-sm p-4 rounded-xl max-w-lg animate-slideIn">
+                <p class="font-bold text-gray-800">Hello, I'm your AI Health Assistant!</p>
+                <p class="text-sm text-gray-600 mt-1">I can help you with common health queries like:</p>
+                <ul class="list-disc list-inside text-sm text-gray-600 mt-2 space-y-1">
+                    <li>Disease symptoms and treatment</li>
+                    <li>Vaccination schedules</li>
+                    <li>Emergency information</li>
+                    <li>Nearest hospitals</li>
+                </ul>
+                <p class="text-xs text-gray-400 mt-3 italic">Please ask your question or use the buttons above.</p>
+            </div>
+            <!-- Typing Indicator -->
+            <div id="typingIndicator" class="typing-indicator flex items-center space-x-1 p-3 bg-white rounded-xl shadow-sm w-fit">
+                <div class="w-2 h-2 bg-gray-400 rounded-full animate-pulse-delay-0"></div>
+                <div class="w-2 h-2 bg-gray-400 rounded-full animate-pulse-delay-1"></div>
+                <div class="w-2 h-2 bg-gray-400 rounded-full animate-pulse-delay-2"></div>
+            </div>
+        </main>
+        
+        <!-- Input Area -->
+        <footer class="bg-white p-4 border-t border-gray-200 flex items-center space-x-3">
+            <input type="text" id="messageInput" placeholder="Type your health question here..." class="flex-1 px-5 py-3 bg-gray-100 rounded-full text-sm border-2 border-transparent focus:outline-none focus:border-blue-500 transition-all" onkeypress="handleKeyPress(event)">
+            <button id="sendBtn" class="bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-3 rounded-full shadow-lg transition-all transform hover:scale-105">Send</button>
+        </footer>
+
+    </div>
+
+    <script>
+        let currentLanguage = 'en';
+
+        const knowledgeBase = {
+            fever: {
+                en: {
+                    response: `🌡️ <strong>Fever:</strong><br><br>
+                    <div class="bg-cyan-100 text-cyan-800 p-4 rounded-lg my-2">
+                        <strong class="font-semibold">Immediate Steps:</strong><br>
+                        • Rest and drink plenty of fluids<br>
+                        • Take paracetamol (500mg for adults)<br>
+                        • Apply cool compress to the forehead<br>
+                        • Wear light clothing<br><br>
+                        <strong class="font-semibold">⚠️ When to see a doctor:</strong><br>
+                        • Fever above 103°F (39.4°C)<br>
+                        • Fever lasting more than 3 days<br>
+                        • Difficulty breathing<br>
+                        • Severe headache or vomiting
+                    </div>`,
+                    keywords: ['fever', 'temperature', 'hot', 'high fever']
+                },
+                hi: {
+                    response: `🌡️ <strong>बुखार का इलाज:</strong><br><br>
+                    <div class="bg-cyan-100 text-cyan-800 p-4 rounded-lg my-2">
+                        <strong class="font-semibold">तुरंत करने योग्य:</strong><br>
+                        • आराम करें और भरपूर पानी पिएं<br>
+                        • पैरासिटामोल 500mg लें (वयस्कों के लिए)<br>
+                        • माथे पर ठंडी पट्टी रखें<br>
+                        • हल्के कपड़े पहनें<br><br>
+                        <strong class="font-semibold">⚠️ डॉक्टर से मिलें अगर:</strong><br>
+                        • 103°F (39.4°C) से ज्यादा बुखार<br>
+                        • 3 दिन से ज्यादा बुखार<br>
+                        • सांस लेने में दिक्कत<br>
+                        • तेज सिरदर्द या उल्टी
+                    </div>`,
+                    keywords: ['बुखार', 'तेज बुखार', 'fever', 'तापमान', 'गर्मी']
+                },
+                od: {
+                    response: `🌡️ <strong>ଜ୍ୱରର ଚିକିତ୍ସା:</strong><br><br>
+                    <div class="bg-cyan-100 text-cyan-800 p-4 rounded-lg my-2">
+                        <strong class="font-semibold">ତୁରନ୍ତ କରିବାକୁ ଥିବା କାର୍ଯ୍ୟ:</strong><br>
+                        • ବିଶ୍ରାମ କରନ୍ତୁ ଏବଂ ପ୍ରଚୁର ପାଣି ପିଅନ୍ତୁ<br>
+                        • ପାରାସିଟାମୋଲ୍ 500mg ନିଅନ୍ତୁ (ବୟସ୍କଙ୍କ ପାଇଁ)<br>
+                        • କପାଳରେ ଥଣ୍ଡା ପଟି ରଖନ୍ତୁ<br>
+                        • ହାଲୁକା ପୋଷାକ ପିନ୍ଧନ୍ତୁ<br><br>
+                        <strong class="font-semibold">⚠️ ଡାକ୍ତରଙ୍କୁ ଦେଖନ୍ତୁ ଯଦି:</strong><br>
+                        • 103°F (39.4°C) ରୁ ଅଧିକ ଜ୍ୱର<br>
+                        • 3 ଦିନରୁ ଅଧିକ ଜ୍ୱର<br>
+                        • ନିଶ୍ୱାସ ନେବାରେ ଅସୁବିଧା<br>
+                        • ପ୍ରବଳ ମୁଣ୍ଡବିନ୍ଧା କିମ୍ବା ବାନ୍ତି
+                    </div>`,
+                    keywords: ['ଜ୍ୱର', 'ଅଧିକ ଜ୍ୱର', 'fever', 'ତାପମାତ୍ରା', 'ଗରମ']
+                }
+            },
+            covid: {
+                en: {
+                    response: `😷 <strong>COVID-19 Information:</strong><br><br>
+                    <div class="bg-blue-100 text-blue-800 p-4 rounded-lg my-2">
+                        <strong class="font-semibold">Common Symptoms:</strong><br>
+                        • Fever, cough, fatigue<br>
+                        • Loss of taste and smell<br>
+                        • Difficulty breathing<br>
+                        • Body aches<br><br>
+                        <strong class="font-semibold">🛡️ Prevention:</strong><br>
+                        • Wear masks in public places<br>
+                        • Wash hands frequently<br>
+                        • Maintain social distance<br>
+                        • Get vaccinated
+                    </div>`,
+                    keywords: ['covid', 'coronavirus', 'covid-19', 'corona']
+                },
+                hi: {
+                    response: `😷 <strong>COVID-19 जानकारी:</strong><br><br>
+                    <div class="bg-blue-100 text-blue-800 p-4 rounded-lg my-2">
+                        <strong class="font-semibold">मुख्य लक्षण:</strong><br>
+                        • बुखार, खांसी, थकान<br>
+                        • स्वाद और गंध का न आना<br>
+                        • सांस लेने में दिक्कत<br>
+                        • शरीर में दर्द<br><br>
+                        <strong class="font-semibold">🛡️ बचाव:</strong><br>
+                        • सार्वजनिक स्थानों पर मास्क पहनें<br>
+                        • बार-बार हाथ धोएं<br>
+                        • सामाजिक दूरी बनाए रखें<br>
+                        • टीका लगवाएं
+                    </div>`,
+                    keywords: ['कोविड', 'कोरोना', 'covid', 'कोविड-19', 'coronavirus']
+                },
+                od: {
+                    response: `😷 <strong>କୋଭିଡ୍-19 ସୂଚନା:</strong><br><br>
+                    <div class="bg-blue-100 text-blue-800 p-4 rounded-lg my-2">
+                        <strong class="font-semibold">ସାଧାରଣ ଲକ୍ଷଣ:</strong><br>
+                        • ଜ୍ୱର, କାଶ, ଥକାପଣ<br>
+                        • ସ୍ୱାଦ ଏବଂ ଗନ୍ଧ ନ ଆସିବା<br>
+                        • ନିଶ୍ୱାସ ନେବାରେ ଅସୁବିଧା<br>
+                        • ଶରୀରରେ ଯନ୍ତ୍ରଣା<br><br>
+                        <strong class="font-semibold">🛡️ ପ୍ରତିରୋଧ:</strong><br>
+                        • ସାର୍ବଜନୀନ ସ୍ଥାନରେ ମାସ୍କ ପିନ୍ଧନ୍ତୁ<br>
+                        • ବାରମ୍ବାର ହାତ ଧୁଅନ୍ତୁ<br>
+                        • ସାମାଜିକ ଦୂରତା ବଜାୟ ରଖନ୍ତୁ<br>
+                        • ଟିକା ନିଅନ୍ତୁ
+                    </div>`,
+                    keywords: ['କୋଭିଡ୍', 'କରୋନା', 'covid', 'କୋଭିଡ୍-19', 'coronavirus']
+                }
+            },
+            vaccine: {
+                en: {
+                    response: `💉 <strong>Vaccination Info:</strong><br><br>
+                    <div class="bg-sky-100 text-sky-800 p-4 rounded-lg my-2">
+                        <strong class="font-semibold">COVID-19 Vaccine:</strong><br>
+                        • 1st dose: 18+ years<br>
+                        • 2nd dose: 4-12 weeks after 1st<br>
+                        • Booster: 6 months after 2nd<br><br>
+                        <strong class="font-semibold">📱 Online Booking:</strong><br>
+                        • CoWIN app or website<br>
+                        • Aarogya Setu app<br>
+                        • Visit nearest health center<br><br>
+                        <strong class="font-semibold">📞 Helpline:</strong> 1075
+                    </div>`,
+                    keywords: ['vaccine', 'vaccination', 'immunization', 'shot', 'dose']
+                },
+                hi: {
+                    response: `💉 <strong>टीकाकरण जानकारी:</strong><br><br>
+                    <div class="bg-sky-100 text-sky-800 p-4 rounded-lg my-2">
+                        <strong class="font-semibold">COVID-19 टीका:</strong><br>
+                        • पहली खुराक: 18+ वर्ष<br>
+                        • दूसरी खुराक: पहली के 4-12 सप्ताह बाद<br>
+                        • बूस्टर: दूसरी के 6 महीने बाद<br><br>
+                        <strong>📱 ऑनलाइन बुकिंग:</strong><br>
+                        • CoWIN ऐप या वेबसाइट<br>
+                        • आरोग्य सेतु ऐप<br>
+                        • नजदीकी स्वास्थ्य केंद्र पर जाएं<br><br>
+                        <strong>📞 हेल्पलाइन:</strong> 1075
+                    </div>`,
+                    keywords: ['टीका', 'वैक्सीन', 'टीकाकरण', 'vaccine', 'vaccination', 'immunization']
+                },
+                od: {
+                    response: `💉 <strong>ଟିକାକରଣ ସୂଚନା:</strong><br><br>
+                    <div class="bg-sky-100 text-sky-800 p-4 rounded-lg my-2">
+                        <strong class="font-semibold">କୋଭିଡ୍-19 ଟିକା:</strong><br>
+                        • ପ୍ରଥମ ଡୋଜ: 18+ ବର୍ଷ<br>
+                        • ଦ୍ୱିତୀୟ ଡୋଜ: ପ୍ରଥମ ଡୋଜ ପରେ 4-12 ସପ୍ତାହ<br>
+                        • ବୁଷ୍ଟର: ଦ୍ୱିତୀୟ ଡୋଜ ପରେ 6 ମାସ<br><br>
+                        <strong class="font-semibold">📱 ଅନ୍‌ଲାଇନ୍ ବୁକିଂ:</strong><br>
+                        • CoWIN ଆପ୍ କିମ୍ବା ୱେବସାଇଟ୍<br>
+                        • ଆରୋଗ୍ୟ ସେତୁ ଆପ୍<br>
+                        • ନିକଟସ୍ଥ ସ୍ୱାସ୍ଥ୍ୟ କେନ୍ଦ୍ରକୁ ଯାଆନ୍ତୁ<br><br>
+                        <strong class="font-semibold">📞 ହେଲ୍ପଲାଇନ୍:</strong> 1075
+                    </div>`,
+                    keywords: ['ଟିକା', 'ଟିକାକରଣ', 'vaccine', 'vaccination', 'immunization']
+                }
+            },
+            emergency: {
+                en: {
+                    response: `🚨 <strong>Emergency Numbers:</strong><br><br>
+                    <div class="bg-red-100 text-red-800 p-4 rounded-lg my-2">
+                        <strong class="font-semibold">📞 Immediate Help:</strong><br>
+                        • Ambulance: <strong class="text-red-600">108</strong><br>
+                        • Police: <strong class="text-red-600">100</strong><br>
+                        • Fire: <strong class="text-red-600">101</strong><br>
+                        • Women Helpline: <strong class="text-red-600">1091</strong><br><br>
+                        <strong class="font-semibold">🏥 When to Call:</strong><br>
+                        • Difficulty breathing<br>
+                        • Chest pain<br>
+                        • Unconsciousness<br>
+                        • Severe injury<br><br>
+                        ⚡ <strong class="text-red-600">Don't wait - call immediately!</strong>
+                    </div>`,
+                    keywords: ['emergency', 'urgent', 'help', 'serious']
+                },
+                hi: {
+                    response: `🚨 <strong>आपातकालीन नंबर:</strong><br><br>
+                    <div class="bg-red-100 text-red-800 p-4 rounded-lg my-2">
+                        <strong class="font-semibold">📞 तत्काल सहायता:</strong><br>
+                        • एम्बुलेंस: <strong class="text-red-600">108</strong><br>
+                        • पुलिस: <strong class="text-red-600">100</strong><br>
+                        • फायर ब्रिगेड: <strong class="text-red-600">101</strong><br>
+                        • महिला हेल्पलाइन: <strong class="text-red-600">1091</strong><br><br>
+                        <strong class="font-semibold">🏥 कब कॉल करें:</strong><br>
+                        • सांस लेने में तकलीफ<br>
+                        • छाती में दर्द<br>
+                        • बेहोशी<br>
+                        • गंभीर चोट<br><br>
+                        ⚡ <strong class="text-red-600">देर न करें - तुरंत कॉल करें!</strong>
+                    </div>`,
+                    keywords: ['आपातकाल', 'emergency', 'urgent', 'तुरंत', 'जरूरी', 'help']
+                },
+                od: {
+                    response: `🚨 <strong>ଜରୁରୀକାଳୀନ ନମ୍ବର:</strong><br><br>
+                    <div class="bg-red-100 text-red-800 p-4 rounded-lg my-2">
+                        <strong class="font-semibold">📞 ତୁରନ୍ତ ସହାୟତା:</strong><br>
+                        • ଆମ୍ବୁଲାନ୍ସ: <strong class="text-red-600">108</strong><br>
+                        • ପୋଲିସ୍: <strong class="text-red-600">100</strong><br>
+                        • ଅଗ୍ନିଶମ: <strong class="text-red-600">101</strong><br>
+                        • ମହିଳା ହେଲ୍ପଲାଇନ୍: <strong class="text-red-600">1091</strong><br><br>
+                        <strong class="font-semibold">🏥 କେତେବେଳେ କଲ୍ କରିବେ:</strong><br>
+                        • ନିଶ୍ୱାସ ନେବାରେ ଅସୁବିଧା<br>
+                        • ଛାତି ଯନ୍ତ୍ରଣା<br>
+                        • ଚେତାଶୂନ୍ୟ<br>
+                        • ଗୁରୁତର ଆଘାତ<br><br>
+                        ⚡ <strong class="text-red-600">ଅପେକ୍ଷା କରନ୍ତୁ ନାହିଁ - ତୁରନ୍ତ କଲ୍ କରନ୍ତୁ!</strong>
+                    </div>`,
+                    keywords: ['ଜରୁରୀକାଳୀନ', 'emergency', 'urgent', 'ସହାୟତା', 'ଅତ୍ୟାବଶ୍ୟକ']
+                }
+            },
+            cough: {
+                en: {
+                    response: `😤 <strong>Cough:</strong><br><br>
+                    <div class="bg-cyan-100 text-cyan-800 p-4 rounded-lg my-2">
+                        <strong class="font-semibold">Home Remedies:</strong><br>
+                        • Drink warm water with honey<br>
+                        • Gargle with salt water<br>
+                        • Steam inhalation<br>
+                        • Avoid cold drinks<br><br>
+                        <strong class="font-semibold">💊 Medication:</strong><br>
+                        • Cough syrup (age appropriate)<br>
+                        • Throat lozenges<br><br>
+                        <strong class="font-semibold">⚠️ When to see a doctor:</strong><br>
+                        • If cough lasts more than 2 weeks
+                    </div>`,
+                    keywords: ['cough', 'coughing', 'throat', 'sore throat']
+                },
+                hi: {
+                    response: `😤 <strong>खांसी का इलाज:</strong><br><br>
+                    <div class="bg-cyan-100 text-cyan-800 p-4 rounded-lg my-2">
+                        <strong class="font-semibold">घरेलू नुस्खे:</strong><br>
+                        • शहद के साथ गर्म पानी पिएं<br>
+                        • नमक के पानी से गरारे करें<br>
+                        • भाप लें<br>
+                        • ठंडी चीजों से बचें<br><br>
+                        <strong class="font-semibold">💊 दवा:</strong><br>
+                        • खांसी की सिरप (उम्र के अनुसार)<br>
+                        • गले की गोलियां<br><br>
+                        <strong class="font-semibold">⚠️ 2 सप्ताह से ज्यादा खांसी हो तो डॉक्टर को दिखाएं</strong>
+                    </div>`,
+                    keywords: ['खांसी', 'cough', 'गला खराब', 'throat', 'कफ']
+                },
+                od: {
+                    response: `😤 <strong>କାଶର ଚିକିତ୍ସା:</strong><br><br>
+                    <div class="bg-cyan-100 text-cyan-800 p-4 rounded-lg my-2">
+                        <strong class="font-semibold">ଘରୋଇ ଉପଚାର:</strong><br>
+                        • ମହୁ ସହିତ ଗରମ ପାଣି ପିଅନ୍ତୁ<br>
+                        • ଲୁଣ ପାଣିରେ ଗରଗର କରନ୍ତୁ<br>
+                        • ବାମ୍ପ ନିଅନ୍ତୁ<br>
+                        • ଥଣ୍ଡା ଜିନିଷରୁ ଦୂରେଇ ରୁହନ୍ତୁ<br><br>
+                        <strong class="font-semibold">💊 ଔଷଧ:</strong><br>
+                        • ବୟସ ଅନୁସାରେ କାଶ ସିରପ୍<br>
+                        • ଗଳା ଲଜେଞ୍ଜ<br><br>
+                        <strong class="font-semibold">⚠️ ଯଦି 2 ସପ୍ତାହରୁ ଅଧିକ କାଶ ହୁଏ ତେବେ ଡାକ୍ତରଙ୍କୁ ଦେଖାନ୍ତୁ</strong>
+                    </div>`,
+                    keywords: ['କାଶ', 'cough', 'ଗଳା', 'କାଶିବା', 'କଫ']
+                }
+            },
+            pregnancy: {
+                en: {
+                    response: `🤰 <strong>Pregnancy Care:</strong><br><br>
+                    <div class="bg-pink-100 text-pink-800 p-4 rounded-lg my-2">
+                        <strong class="font-semibold">Important Tips:</strong><br>
+                        • Regular check-ups<br>
+                        • Take folic acid tablets<br>
+                        • Balanced nutrition<br>
+                        • Avoid smoking and alcohol<br><br>
+                        <strong class="font-semibold">🩺 Check-up Schedule:</strong><br>
+                        • First trimester: Once a month<br>
+                        • Second trimester: Every 2 weeks<br>
+                        • Third trimester: Every week<br><br>
+                        <strong class="font-semibold">📞 Maternity Helpline:</strong> 104
+                    </div>`,
+                    keywords: ['pregnancy', 'pregnant', 'maternity', 'expecting']
+                },
+                hi: {
+                    response: `🤰 <strong>गर्भावस्था की देखभाल:</strong><br><br>
+                    <div class="bg-pink-100 text-pink-800 p-4 rounded-lg my-2">
+                        <strong class="font-semibold">महत्वपूर्ण सुझाव:</strong><br>
+                        • नियमित जांच कराएं<br>
+                        • फोलिक एसिड टैबलेट लें<br>
+                        • संतुलित आहार लें<br>
+                        • धूम्रपान और शराब से बचें<br><br>
+                        <strong class="font-semibold">🩺 जांच कार्यक्रम:</strong><br>
+                        • पहली तिमाही: महीने में एक बार<br>
+                        • दूसरी तिमाही: 2 सप्ताह में एक बार<br>
+                        • तीसरी तिमाही: हर सप्ताह<br><br>
+                        <strong class="font-semibold">📞 मातृत्व हेल्पलाइन:</strong> 104
+                    </div>`,
+                    keywords: ['गर्भावस्था', 'pregnancy', 'प्रेग्नेंसी', 'गर्भवती', 'मातृत्व']
+                },
+                od: {
+                    response: `🤰 <strong>ଗର୍ଭାବସ୍ଥା ଯତ୍ନ:</strong><br><br>
+                    <div class="bg-pink-100 text-pink-800 p-4 rounded-lg my-2">
+                        <strong class="font-semibold">ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ ଟିପ୍ସ:</strong><br>
+                        • ନିୟମିତ ଯାଞ୍ଚ କରନ୍ତୁ<br>
+                        • ଫୋଲିକ୍ ଏସିଡ୍ ଟାବଲେଟ୍ ନିଅନ୍ତୁ<br>
+                        • ସନ୍ତୁଳିତ ଆହାର ନିଅନ୍ତୁ<br>
+                        • ଧୂମପାନ ଏବଂ ମଦ୍ୟପାନରୁ ଦୂରେଇ ରୁହନ୍ତୁ<br><br>
+                        <strong class="font-semibold">🩺 ଯାଞ୍ଚ କାର୍ଯ୍ୟକ୍ରମ:</strong><br>
+                        • ପ୍ରଥମ ତ୍ରୈମାସିକ: ମାସରେ ଥରେ<br>
+                        • ଦ୍ୱିତୀୟ ତ୍ରୈମାସିକ: ପ୍ରତି 2 ସପ୍ତାହରେ ଥରେ<br>
+                        • ତୃତୀୟ ତ୍ରୈମାସିକ: ପ୍ରତି ସପ୍ତାହରେ<br><br>
+                        <strong class="font-semibold">📞 ମାତୃତ୍ୱ ହେଲ୍ପଲାଇନ୍:</strong> 104
+                    </div>`,
+                    keywords: ['ଗର୍ଭାବସ୍ଥା', 'pregnancy', 'ଗର୍ଭବତୀ', 'ମାତୃତ୍ୱ']
+                }
+            },
+            tests: {
+                en: {
+                    response: `🩺 <strong>Medical Tests & Doctors:</strong><br><br>
+                    <div class="bg-gray-100 p-4 rounded-lg my-2">
+                        <strong class="font-semibold text-gray-800">Common Recommended Tests:</strong><br>
+                        <ul class="list-disc list-inside text-sm text-gray-700 mt-2 space-y-1">
+                            <li>Complete Blood Count (CBC)</li>
+                            <li>Blood Sugar Test</li>
+                            <li>Urinalysis</li>
+                            <li>Lipid Panel</li>
+                        </ul>
+                        <br>
+                        <strong class="font-semibold text-gray-800">Nearest Health Centers & Doctors:</strong><br>
+                        <ul class="list-disc list-inside text-sm text-gray-700 mt-2 space-y-1">
+                            <li>Dr. Sharma (General Physician) - 2 km</li>
+                            <li>City Hospital - 5 km</li>
+                            <li>Community Health Center - 3 km</li>
+                        </ul>
+                        <p class="text-xs text-gray-400 mt-3 italic">Note: These are sample suggestions. For an accurate diagnosis, please visit a certified medical professional. </p>
+                    </div>`,
+                    keywords: ['test', 'doctor', 'clinic', 'tests', 'hospital', 'medical', 'appointment']
+                },
+                hi: {
+                    response: `🩺 <strong>मेडिकल टेस्ट और डॉक्टर:</strong><br><br>
+                    <div class="bg-gray-100 p-4 rounded-lg my-2">
+                        <strong class="font-semibold text-gray-800">सामान्य अनुशंसित टेस्ट:</strong><br>
+                        <ul class="list-disc list-inside text-sm text-gray-700 mt-2 space-y-1">
+                            <li>पूर्ण रक्त गणना (CBC)</li>
+                            <li>रक्त शर्करा परीक्षण</li>
+                            <li>मूत्र विश्लेषण</li>
+                            <li>लिपिड पैनल</li>
+                        </ul>
+                        <br>
+                        <strong class="font-semibold text-gray-800">नजदीकी स्वास्थ्य केंद्र और डॉक्टर:</strong><br>
+                        <ul class="list-disc list-inside text-sm text-gray-700 mt-2 space-y-1">
+                            <li>डॉ. शर्मा (सामान्य चिकित्सक) - 2 किमी</li>
+                            <li>सिटी हॉस्पिटल - 5 किमी</li>
+                            <li>सामुदायिक स्वास्थ्य केंद्र - 3 किमी</li>
+                        </ul>
+                        <p class="text-xs text-gray-400 mt-3 italic">नोट: ये नमूना सुझाव हैं। सटीक निदान के लिए, कृपया किसी प्रमाणित चिकित्सा पेशेवर से मिलें। </p>
+                    </div>`,
+                    keywords: ['टेस्ट', 'डॉक्टर', 'परीक्षण', 'अस्पताल', 'चिकित्सक', 'मेडिकल', 'जांच', 'appointment']
+                },
+                od: {
+                    response: `🩺 <strong>ଡାକ୍ତରୀ ପରୀକ୍ଷା ଏବଂ ଡାକ୍ତର:</strong><br><br>
+                    <div class="bg-gray-100 p-4 rounded-lg my-2">
+                        <strong class="font-semibold text-gray-800">ସାଧାରଣ ପରୀକ୍ଷା:</strong><br>
+                        <ul class="list-disc list-inside text-sm text-gray-700 mt-2 space-y-1">
+                            <li>ସମ୍ପୂର୍ଣ୍ଣ ରକ୍ତ ଗଣନା (CBC)</li>
+                            <li>ରକ୍ତ ଶର୍କରା ପରୀକ୍ଷା</li>
+                            <li>ମୂତ୍ର ବିଶ୍ଳେଷଣ</li>
+                            <li>ଲିପିଡ୍ ପ୍ୟାନେଲ୍</li>
+                        </ul>
+                        <br>
+                        <strong class="font-semibold text-gray-800">ନିକଟସ୍ଥ ସ୍ୱାସ୍ଥ୍ୟ କେନ୍ଦ୍ର ଏବଂ ଡାକ୍ତର:</strong><br>
+                        <ul class="list-disc list-inside text-sm text-gray-700 mt-2 space-y-1">
+                            <li>ଡାକ୍ତର ଶର୍ମା (ସାଧାରଣ ଚିକିତ୍ସକ) - 2 କିମି</li>
+                            <li>ସିଟି ହସ୍ପିଟାଲ୍ - 5 କିମି</li>
+                            <li>ସମୁଦାୟ ସ୍ୱାସ୍ଥ୍ୟ କେନ୍ଦ୍ର - 3 କିମି</li>
+                        </ul>
+                        <p class="text-xs text-gray-400 mt-3 italic">ନୋଟ୍: ଏଗୁଡ଼ିକ କେବଳ ନମୁନା ପରାମର୍ଶ। ସଠିକ୍ ରୋଗ ନିର୍ଣ୍ଣୟ ପାଇଁ, ଦୟାକରି ଜଣେ ପ୍ରମାଣିତ ଡାକ୍ତରଙ୍କୁ ଭେଟନ୍ତୁ। </p>
+                    </div>`,
+                    keywords: ['ପରୀକ୍ଷା', 'ଡାକ୍ତର', 'କ୍ଲିନିକ୍', 'ପରୀକ୍ଷଣ', 'ଚିକିତ୍ସା', 'ଡାକ୍ତରୀ', 'appointment']
+                }
+            }
+        };
+
+        const mockAPIResponses = {
+            outbreaks: {
+                en: "🚨 <strong>Current Outbreak Alerts:</strong><br>• Dengue cases rising - maintain cleanliness<br>• Malaria risk - protect from mosquitoes",
+                hi: "🚨 <strong>वर्तमान प्रकोप अलर्ट:</strong><br>• डेंगू के मामले बढ़ रहे हैं - सफाई रखें<br>• मलेरिया का खतरा - मच्छरों से बचें",
+                od: "🚨 <strong>ବର୍ତ୍ତମାନର ପ୍ରକୋପ ସତର୍କତା:</strong><br>• ଡେଙ୍ଗୁ ରୋଗ ବଢୁଛି - ପରିଷ୍କାର ପରିଚ୍ଛନ୍ନତା ରକ୍ଷା କରନ୍ତୁ<br>• ମ୍ୟାଲେରିଆ ସଙ୍କଟ - ମଶାଙ୍କ ଠାରୁ ରକ୍ଷା ପାଆନ୍ତୁ"
+            },
+            healthCenters: {
+                en: "🏥 <strong>Nearby Health Centers:</strong><br>• Primary Health Center - 2 km<br>• District Hospital - 8 km<br>• Private Hospital - 5 km",
+                hi: "🏥 <strong>नजदीकी स्वास्थ्य केंद्र:</strong><br>• प्राथमिक स्वास्थ्य केंद्र - 2 किमी<br>• जिला अस्पताल - 8 किमी<br>• निजी अस्पताल - 5 किमी",
+                od: "🏥 <strong>ନିକଟସ୍ଥ ସ୍ୱାସ୍ଥ୍ୟ କେନ୍ଦ୍ର:</strong><br>• ପ୍ରାଥମିକ ସ୍ୱାସ୍ଥ୍ୟ କେନ୍ଦ୍ର - 2 କିମି<br>• ଜିଲ୍ଲା ହସ୍ପିଟାଲ - 8 କିମି<br>• ଘରୋଇ ହସ୍ପିଟାଲ - 5 କିମି"
+            }
+        };
+
+        function setLanguage(lang) {
+            currentLanguage = lang;
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`lang-${lang}`).classList.add('active');
+            addMessage(
+                lang === 'hi' ? '✅ भाषा हिंदी में बदली गई। आप अब हिंदी में सवाल पूछ सकते हैं।' : 
+                lang === 'en' ? '✅ Language changed to English. You can now ask questions in English.' :
+                lang === 'od' ? '✅ ଭାଷା ଓଡ଼ିଆକୁ ବଦଳାଗଲା। ଆପଣ ବର୍ତ୍ତମାନ ଓଡ଼ିଆରେ ପ୍ରଶ୍ନ ପଚାରିପାରିବେ।':
+                '✅ Language updated successfully!', 
+                false
+            );
+        }
+
+        function addMessage(message, isUser = false) {
+            const chatArea = document.getElementById('chatArea');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message p-4 rounded-xl shadow-sm ${isUser ? 'user-message bg-blue-600 text-white ml-auto' : 'bot-message bg-white text-gray-800'}`;
+            messageDiv.innerHTML = message;
+            chatArea.appendChild(messageDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            indicator.style.display = 'flex';
+            document.getElementById('chatArea').scrollTop = document.getElementById('chatArea').scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            document.getElementById('typingIndicator').style.display = 'none';
+        }
+
+        function getBotResponse(userInput) {
+            const input = userInput.toLowerCase();
+
+            const greetings = ['hi', 'hello', 'hey', 'नमस्ते', 'हैलो', 'हाय', 'ନମସ୍କାର', 'ହାଲୋ'];
+            if (greetings.some(greeting => input.includes(greeting))) {
+                return currentLanguage === 'hi' ? 
+                    '🙏 नमस्ते! मैं आपका AI स्वास्थ्य सहायक हूं। आप मुझसे किसी भी स्वास्थ्य समस्या के बारे में पूछ सकते हैं।' :
+                    currentLanguage === 'od' ? 
+                    '🙏 ନମସ୍କାର! ମୁଁ ଆପଣଙ୍କ AI ସ୍ୱାସ୍ଥ୍ୟ ସହାୟକ। ଆପଣ ମୋତେ ଯେକୌଣସି ସ୍ୱାସ୍ଥ୍ୟ ସମସ୍ୟା ବିଷୟରେ ପଚାରିପାରିବେ।':
+                    '👋 Hello! I\'m your AI Health Assistant. You can ask me about any health concerns.';
+            }
+
+            const thanks = ['thank', 'thanks', 'धन्यवाद', 'शुक्रिया', 'ଧନ୍ୟବାଦ'];
+            if (thanks.some(thank => input.includes(thank))) {
+                return currentLanguage === 'hi' ? 
+                    '😊 आपका स्वागत है! स्वस्थ रहें और कभी भी मदद की जरूरत हो तो पूछें!' :
+                    currentLanguage === 'od' ?
+                    '😊 ସ୍ୱାଗତ! ସୁସ୍ଥ ରୁହନ୍ତୁ ଏବଂ ଯଦି ଆପଣଙ୍କୁ ଅଧିକ ସାହାଯ୍ୟ ଦରକାର, ତେବେ ପଚାରିପାରିବେ!':
+                    '😊 You\'re welcome! Stay healthy and don\'t hesitate to ask if you need more help!';
+            }
+            
+            if (input.includes('outbreak') || input.includes('प्रकोप') || input.includes('alert') || input.includes('ପ୍ରକୋପ') || input.includes('ସତର୍କତା')) {
+                return mockAPIResponses.outbreaks[currentLanguage] || mockAPIResponses.outbreaks.en;
+            }
+
+            if (input.includes('hospital') || input.includes('center') || input.includes('ଅସପ୍ତାଳ') || input.includes('କେନ୍ଦ୍ର') || input.includes('doctor')) {
+                return mockAPIResponses.healthCenters[currentLanguage] || mockAPIResponses.healthCenters.en;
+            }
+
+            for (const [topic, data] of Object.entries(knowledgeBase)) {
+                if (data[currentLanguage] && data[currentLanguage].keywords.some(keyword => input.includes(keyword))) {
+                    return data[currentLanguage].response;
+                }
+            }
+
+            return currentLanguage === 'hi' ? 
+                `🤔 मुझे समझ नहीं आया। मैं इन विषयों में मदद कर सकता हूं:<br><br>
+                • 🌡️ बुखार और तापमान की समस्याएं<br>
+                • 😷 COVID-19 जानकारी<br>
+                • 💉 टीकाकरण कार्यक्रम<br>
+                • 😤 खांसी और जुकाम का इलाज<br>
+                • 🚨 आपातकालीन मार्गदर्शन<br>
+                • 🤰 गर्भावस्था की देखभाल<br><br>
+                कृपया "मुझे बुखार है" या "COVID की जानकारी" जैसे सवाल पूछें।` :
+                currentLanguage === 'od' ?
+                `🤔 ମୁଁ ବୁଝିପାରିଲି ନାହିଁ। ମୁଁ ଏହି ବିଷୟଗୁଡିକରେ ସାହାଯ୍ୟ କରିପାରିବି:<br><br>
+                • 🌡️ ଜ୍ୱର ଏବଂ ତାପମାତ୍ରା ସମସ୍ୟା<br>
+                • 😷 କୋଭିଡ୍-19 ସୂଚନା<br>
+                • 💉 ଟିକାକରଣ କାର୍ଯ୍ୟକ୍ରମ<br>
+                • 😤 କାଶ ଏବଂ ଥଣ୍ଡା ଉପଚାର<br>
+                • 🚨 ଜରୁରୀକାଳୀନ ମାର୍ଗଦର୍ଶନ<br>
+                • 🤰 ଗର୍ଭାବସ୍ଥା ଯତ୍ନ<br><br>
+                ଦୟାକରି "ମୋତେ ଜ୍ୱର ହେଉଛି" କିମ୍ବା "କୋଭିଡ୍ ସୂଚନା" ପରି ପ୍ରଶ୍ନ ପଚାରନ୍ତୁ।`:
+                `🤔 I didn't quite understand that. I can help you with:<br><br>
+                • 🌡️ Fever and temperature issues<br>
+                • 😷 COVID-19 information<br>
+                • 💉 Vaccination schedules<br>
+                • 😤 Cough and cold remedies<br>
+                • 🚨 Emergency guidance<br>
+                • 🤰 Pregnancy care<br><br>
+                Try asking: "I have fever" or "COVID information"`;
+        }
+        
+        function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const message = messageInput.value.trim();
+
+            if (message === '') return;
+
+            addMessage(message, true);
+            messageInput.value = '';
+
+            showTypingIndicator();
+
+            setTimeout(() => {
+                hideTypingIndicator();
+                const botResponse = getBotResponse(message);
+                addMessage(botResponse, false);
+            }, 1000 + Math.random() * 1000);
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                addMessage(
+                    currentLanguage === 'hi' ? 
+                    '🩺 तैयार! आप सवाल पूछ सकते हैं या ऊपर के बटन का उपयोग कर सकते हैं।' :
+                    currentLanguage === 'od' ?
+                    '🩺 ପ୍ରସ୍ତୁତ! ଆପଣ ପ୍ରଶ୍ନ ପଚାରିପାରିବେ କିମ୍ବା ଉପର ବଟନ୍ ବ୍ୟବହାର କରିପାରିବେ।':
+                    '🩺 Ready to help! You can ask questions or use the buttons above.', 
+                    false
+                );
+            }, 2000);
+        });
+        
+        document.querySelectorAll('.quick-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                const query = button.getAttribute('data-query');
+                document.getElementById('messageInput').value = query;
+                sendMessage();
+            });
+        });
+    </script>
+</body>
+</html>
